@@ -369,7 +369,7 @@ function speak(text) {
     const u = new SpeechSynthesisUtterance(text);
     if (VOICE) u.voice = VOICE;
     u.lang = VOICE ? VOICE.lang : "en-GB";
-    u.rate = 0.9;
+    u.rate = 0.7;
     speechSynthesis.speak(u);
   } catch (e) {}
 }

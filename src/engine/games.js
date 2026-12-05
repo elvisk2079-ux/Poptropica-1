@@ -4,7 +4,7 @@ const answerOf = p => p.ans || p.phrase;
 function speakBtn(text, slow) {
   const s = el("button", "speak" + (slow ? " slow" : ""), slow ? "🐢" : "🔊"); s.type = "button";
   s.setAttribute("aria-label", slow ? "медленно" : "слушать");
-  s.addEventListener("click", e => { e.stopPropagation(); speakRate(text, slow ? 0.6 : 0.9); });
+  s.addEventListener("click", e => { e.stopPropagation(); speakRate(text, slow ? 0.5 : 0.7); });
   return s;
 }
 function speakRate(text, rate) {
@@ -12,7 +12,7 @@ function speakRate(text, rate) {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     if (VOICE) u.voice = VOICE;
-    u.lang = VOICE ? VOICE.lang : "en-GB"; u.rate = rate || 0.9;
+    u.lang = VOICE ? VOICE.lang : "en-GB"; u.rate = rate || 0.7;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
