@@ -344,9 +344,38 @@ const P = [
   { id: "short", phrase: "short", ru: "короткий (короткие волосы)", img: "boy", grp: "hair" }
 ];
 const DRILLS = [
-  { type: "listenpic", title: "Послушай и найди", short: "Слушаем", instr: "Нажми 🔊, послушай и нажми на нужную картинку." },
+  { type: "listen", title: "Послушай и переведи", short: "Слушаем", instr: "Нажми 🔊, послушай слово и выбери перевод." },
   { type: "pic", title: "Что это?", short: "Что это?", instr: "Посмотри на картинку и выбери слово." },
-  { type: "pick", title: "Прочитай и найди", short: "Читаем", instr: "Прочитай и нажми на нужную картинку." },
+  { type: "odd", title: "Найди лишнее слово", short: "Лишнее", instr: "Какое слово лишнее? Нажми на него.",
+    items: [
+      { id: "big", o: ["big", "eyes", "nose", "mouth"], why: "big — это «большой», остальные — части лица." },
+      { id: "small", o: ["small", "ears", "hair", "eyes"], why: "small — это «маленький», остальные — части лица." },
+      { id: "long", o: ["long", "nose", "mouth", "ears"], why: "long — это «длинный», остальные — части лица." },
+      { id: "short", o: ["short", "hair", "eyes", "nose"], why: "short — это «короткий», остальные — части лица." },
+      { id: "hair", o: ["hair", "big", "small", "long"], why: "hair — это «волосы», остальные — какой? (размер, длина)." },
+      { id: "nose", o: ["nose", "big", "short", "small"], why: "nose — это «нос», остальные отвечают на вопрос «какой?»." },
+      { id: "ears", o: ["ears", "I've got", "She's got", "He's got"], why: "ears — это «уши», остальные — «у меня/у неё/у него есть»." }
+    ] },
+  { type: "gaps", title: "Противоположности", short: "Наоборот", layout: "text", instr: "Выбери слово с противоположным значением.",
+    items: [
+      { id: "big", t: "small — {{*big|long|nose}}" },
+      { id: "small", t: "big — {{*small|short|eyes}}" },
+      { id: "long", t: "short — {{*long|big|hair}}" },
+      { id: "short", t: "long — {{*short|small|ears}}" },
+      { id: "eyes", t: "big eyes — small {{*eyes|nose|hair}}" },
+      { id: "hair", t: "long hair — short {{*hair|ears|mouth}}" }
+    ] },
+  { type: "gaps", title: "Какое слово подходит?", short: "Слова", layout: "text", instr: "Прочитай и выбери подходящее слово.",
+    items: [
+      { id: "hair", t: "I've got long {{*hair|nose|mouth}}." },
+      { id: "eyes", t: "I can see with my {{*eyes|ears|hair}}." },
+      { id: "ears", t: "I can hear with my {{*ears|eyes|nose}}." },
+      { id: "nose", t: "She's got a small {{*nose|hair|eyes}}." },
+      { id: "mouth", t: "He's got a big {{*mouth|ears|hair}}." },
+      { id: "short", t: "He hasn't got long hair. He's got {{*short|big|small}} hair." },
+      { id: "big", t: "An elephant has got {{*big|small}} ears." },
+      { id: "small", t: "A mouse has got {{*small|big}} ears." }
+    ] },
   { type: "match", title: "Найди пару", short: "Пары", size: 9, instr: "Нажми на английское слово, потом на перевод." },
   { type: "memory", title: "Игра «Память»", short: "Память", size: 8, instr: "Открывай по две карточки. Найди картинку и её слово!" },
   { type: "ru2en", title: "Переведи на английский", short: "Перевод →", instr: "Прочитай по-русски и выбери английский вариант." },
