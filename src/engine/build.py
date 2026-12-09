@@ -15,6 +15,7 @@ if os.path.exists(raster_path):
 names = set()
 for spec in re.findall(r'\bimg:\s*"([^"]+)"', src):
     for t in spec.split():
+        if t[0] == '!' and t not in ('!no', '!yes'): continue  # !big / !small are size marks
         names.add({'!no': 'prohibited', '!yes': 'check-mark-button'}.get(t, t))
 missing = [n for n in names if n not in lib]
 if missing: sys.exit(f'{sys.argv[1]}: no picture for {missing} — run engine/icons.py')
