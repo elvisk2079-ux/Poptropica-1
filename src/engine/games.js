@@ -240,7 +240,7 @@ RENDER.race = function (d) {
     last = p;
     stage.append(picEl(p, "pic q-pic race-pic"));
     const opts = el("div", "race-opts");
-    const others = shuffle(pool.filter(x => x.id !== p.id)).slice(0, 3);
+    const others = shuffle(pool.filter(x => x.id !== p.id && !clash(x, p))).slice(0, 3);
     shuffle([p, ...others]).forEach(o => {
       const b = el("button", "opt", o.phrase); b.type = "button";
       b.addEventListener("click", () => {

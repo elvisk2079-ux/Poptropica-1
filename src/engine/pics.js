@@ -1,12 +1,15 @@
 /* ===== Pictures (Noto Emoji, Apache 2.0). p.img / it.img = "giraffe" or "bicycle !no" or "mouse elephant" =====
    PICS = { name: "<svg…>" } is injected by build.py with only the pictures a page uses. */
 const hasPic = p => !!(p && p.img);
+/* words in the same grp (e.g. hair / long / short) are never shown as distractors for each other */
+const clash = (a, b) => !!(a.grp && a.grp === b.grp);
 function picHTML(spec) {
   const parts = spec.split(/\s+/).filter(Boolean);
   const no = parts.includes("!no"), yes = parts.includes("!yes");
+  const sz = parts.includes("!big") ? " sz-big" : parts.includes("!small") ? " sz-small" : "";
   const names = parts.filter(x => x[0] !== "!");
   const imgs = names.map(n => `<span class="pi">${PICS[n] || ""}</span>`).join("");
-  return `<span class="pics n${names.length}">${imgs}</span>` +
+  return `<span class="pics n${names.length}${sz}">${imgs}</span>` +
     (no ? `<span class="pic-no">${PICS["prohibited"] || ""}</span>` : "") +
     (yes ? `<span class="pic-yes">${PICS["check-mark-button"] || ""}</span>` : "");
 }
@@ -20,7 +23,7 @@ RENDER.pic = function (d) {
   shuffle(pool).forEach(p => {
     const li = el("li");
     li.append(picEl(p, "pic q-pic"));
-    const others = shuffle(pool.filter(x => x.id !== p.id)).map(x => x.phrase).slice(0, (d.def.n || 4) - 1);
+    const others = shuffle(pool.filter(x => x.id !== p.id && !clash(x, p))).map(x => x.phrase).slice(0, (d.def.n || 4) - 1);
     const box = el("div", "mcq");
     box.append(options([p.phrase, ...others], [p.phrase], p.id, d, true));
     d.total++;
@@ -33,7 +36,7 @@ RENDER.pic = function (d) {
 function picOptions(right, pool, d, n) {
   const wrap = el("div", "pic-opts");
   let done = false;
-  const others = shuffle(pool.filter(x => x.id !== right.id && x.img !== right.img)).slice(0, (n || 4) - 1);
+  const others = shuffle(pool.filter(x => x.id !== right.id && x.img !== right.img && !clash(x, right))).slice(0, (n || 4) - 1);
   reg(right.id);
   shuffle([right, ...others]).forEach(p => {
     const b = el("button", "popt"); b.type = "button";

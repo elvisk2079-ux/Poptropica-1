@@ -214,7 +214,8 @@ p.text { margin: 0 0 10px; line-height: 2.2; }
 .pic.has-img { position: relative; display: flex; align-items: center; justify-content: center; }
 .pics { display: flex; align-items: center; justify-content: center; gap: 6%; width: 100%; height: 100%; }
 .pics .pi { display: block; height: 100%; aspect-ratio: 1; }
-.pics.n2 .pi { height: 70%; } .pics.n3 .pi { height: 52%; }
+.pics.n2 .pi { height: 70%; }
+.pics.sz-big .pi { transform: scale(1.12); } .pics.sz-small .pi { transform: scale(.45); } .pics.n3 .pi { height: 52%; }
 .pics .pi svg, .pics .pi img, .pic-no svg, .pic-yes svg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pic-no { position: absolute; inset: 4%; margin: auto; aspect-ratio: 1; height: 92%; opacity: .82; pointer-events: none; }
 .pic-yes { position: absolute; right: 2%; bottom: 2%; width: 34%; aspect-ratio: 1; pointer-events: none; }
@@ -993,12 +994,15 @@ RENDER.sort = function (d) {
 /* ===== Pictures (Noto Emoji, Apache 2.0). p.img / it.img = "giraffe" or "bicycle !no" or "mouse elephant" =====
    PICS = { name: "<svg…>" } is injected by build.py with only the pictures a page uses. */
 const hasPic = p => !!(p && p.img);
+/* words in the same grp (e.g. hair / long / short) are never shown as distractors for each other */
+const clash = (a, b) => !!(a.grp && a.grp === b.grp);
 function picHTML(spec) {
   const parts = spec.split(/\s+/).filter(Boolean);
   const no = parts.includes("!no"), yes = parts.includes("!yes");
+  const sz = parts.includes("!big") ? " sz-big" : parts.includes("!small") ? " sz-small" : "";
   const names = parts.filter(x => x[0] !== "!");
   const imgs = names.map(n => `<span class="pi">${PICS[n] || ""}</span>`).join("");
-  return `<span class="pics n${names.length}">${imgs}</span>` +
+  return `<span class="pics n${names.length}${sz}">${imgs}</span>` +
     (no ? `<span class="pic-no">${PICS["prohibited"] || ""}</span>` : "") +
     (yes ? `<span class="pic-yes">${PICS["check-mark-button"] || ""}</span>` : "");
 }
@@ -1012,7 +1016,7 @@ RENDER.pic = function (d) {
   shuffle(pool).forEach(p => {
     const li = el("li");
     li.append(picEl(p, "pic q-pic"));
-    const others = shuffle(pool.filter(x => x.id !== p.id)).map(x => x.phrase).slice(0, (d.def.n || 4) - 1);
+    const others = shuffle(pool.filter(x => x.id !== p.id && !clash(x, p))).map(x => x.phrase).slice(0, (d.def.n || 4) - 1);
     const box = el("div", "mcq");
     box.append(options([p.phrase, ...others], [p.phrase], p.id, d, true));
     d.total++;
@@ -1025,7 +1029,7 @@ RENDER.pic = function (d) {
 function picOptions(right, pool, d, n) {
   const wrap = el("div", "pic-opts");
   let done = false;
-  const others = shuffle(pool.filter(x => x.id !== right.id && x.img !== right.img)).slice(0, (n || 4) - 1);
+  const others = shuffle(pool.filter(x => x.id !== right.id && x.img !== right.img && !clash(x, right))).slice(0, (n || 4) - 1);
   reg(right.id);
   shuffle([right, ...others]).forEach(p => {
     const b = el("button", "popt"); b.type = "button";
@@ -1339,7 +1343,7 @@ RENDER.race = function (d) {
     last = p;
     stage.append(picEl(p, "pic q-pic race-pic"));
     const opts = el("div", "race-opts");
-    const others = shuffle(pool.filter(x => x.id !== p.id)).slice(0, 3);
+    const others = shuffle(pool.filter(x => x.id !== p.id && !clash(x, p))).slice(0, 3);
     shuffle([p, ...others]).forEach(o => {
       const b = el("button", "opt", o.phrase); b.type = "button";
       b.addEventListener("click", () => {
